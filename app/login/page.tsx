@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase";
 import { ArrowLeft, Loader2, Mail, ShieldCheck } from "lucide-react";
 
 export default function LoginPage() {
@@ -15,12 +15,16 @@ export default function LoginPage() {
     event.preventDefault();
     setBusy(true); setError("");
     try {
+      const supabase = createClient();
       if (!supabase) {
         throw new Error("Sign-in is temporarily unavailable because OG Travels is not connected to its authentication service.");
       }
       const {error:authError}=await supabase.auth.signInWithOtp({
         email:email.trim(),
-        options:{emailRedirectTo:typeof window!=="undefined"?`${window.location.origin}/manage-booking`:undefined}
+        options:{
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/manage-booking`,
+          shouldCreateUser: true,
+        }
       });
       if(authError) throw authError;
       setSent(true);
@@ -37,7 +41,7 @@ export default function LoginPage() {
         <p className="mt-7 text-[10px] font-semibold uppercase tracking-[.2em] text-[#b65f43]">Welcome back</p>
         <h1 className="mt-2 text-[42px] leading-tight">Sign in to your trips.</h1>
         <p className="mt-3 text-xs leading-6 text-[#747b72]">Enter the email address used for your booking. We’ll send you a secure, one-time sign-in link.</p>
-        {sent?<div className="mt-7 rounded-xl bg-[#f1f4ef] p-5"><p className="text-sm font-semibold text-[#244b39]">Check your inbox</p><p className="mt-2 text-xs leading-6 text-[#687267]">If an account can sign in with that address, a secure link has been sent. Open it on this device to continue to Manage Booking.</p></div>:<form onSubmit={sendLink} className="mt-7">
+        {sent?<div className="mt-7 rounded-xl bg-[#f1f4ef] p-5"><p className="text-sm font-semibold text-[#244b39]">Check your inbox</p><p className="mt-2 text-xs leading-6 text-[#687267]">A secure sign-in link has been sent if the address can sign in. Open the latest email link to continue to Manage Booking.</p></div>:<form onSubmit={sendLink} className="mt-7">
           <label htmlFor="email" className="mb-2 block text-[10px] font-semibold uppercase tracking-wider text-[#687267]">Email address</label>
           <input id="email" type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-[#dedfd5] bg-[#fafaf7] px-4 py-3.5 text-sm outline-none focus:border-[#244b39]"/>
           {error&&<p role="alert" className="mt-3 text-xs leading-5 text-[#a34d3d]">{error}</p>}
