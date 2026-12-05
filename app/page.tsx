@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, CalendarDays, Check, ChevronDown, Clock3, Compass, CreditCard, Globe2, Heart, Hotel, Languages, Luggage, MapPin, Menu, Minus, Plane, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Star, Ticket, Users, Wallet, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
