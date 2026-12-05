@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase";
 import { ArrowLeft, CalendarDays, CheckCircle2, CircleAlert, Loader2, LockKeyhole, Mail, Plane, Search, ShieldCheck, Ticket, XCircle } from "lucide-react";
 
 type Booking = {
@@ -38,6 +38,7 @@ export default function ManageBookingPage() {
     setBooking(null);
     setNeedsLogin(false);
     try {
+      const supabase = createClient();
       if (!supabase) {
         setError("Booking lookup is temporarily unavailable because OG Travels is not connected to its database.");
         return;
