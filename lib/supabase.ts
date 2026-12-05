@@ -16,3 +16,6 @@ export function createClient() {
 }
 
 export const isSupabaseConfigured = Boolean(url && anonKey);
+
+// Shared browser client for existing client components that import `supabase`.
+export const supabase = createClient();
