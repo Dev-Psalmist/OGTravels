@@ -92,7 +92,7 @@ export default function Home() {
      <button onClick={()=>setCurrency(currency==="USD"?"NGN":"USD")} className="hidden rounded-full border border-[#dedfd5] px-3 py-2 text-[11px] font-semibold tracking-wide sm:block">{currency} <span className="mx-1 text-[#b6b9ae]">/</span>{currency==="USD"?"NGN":"USD"}</button>
      <button onClick={()=>setDrawer(true)} className="relative flex items-center gap-2 rounded-full bg-[#244b39] px-4 py-2.5 text-[12px] font-medium text-white"><Luggage size={15}/><span className="hidden sm:inline">My trip</span><span className="grid h-5 min-w-5 place-items-center rounded-full bg-white/20 px-1 text-[10px]">{items.length}</span></button>
      <button onClick={()=>setMobileMenu(!mobileMenu)} className="rounded-full border border-[#dedfd5] p-2.5 lg:hidden"><Menu size={18}/></button>
-     <button onClick={()=>setNotice("Sign in with Supabase once your project is connected.")} className="hidden h-10 w-10 place-items-center rounded-full border border-[#dedfd5] text-sm md:grid">O</button>
+     <Link href="/login" aria-label="Sign in to OG Travels" className="grid h-10 w-10 place-items-center rounded-full border border-[#dedfd5] text-sm md:grid">O</Link>
     </div>
    </div>
    {mobileMenu&&<div className="border-t border-[#e7e6de] bg-[#f6f5ef] px-5 py-4 lg:hidden">{nav.map(n=><button key={n} onClick={()=>openTab(n)} className="block w-full py-3 text-left text-sm">{n}</button>)}<Link href="/manage-booking" onClick={()=>setMobileMenu(false)} className="block border-t border-[#e7e6de] py-3 text-left text-sm font-semibold text-[#244b39]">Manage booking</Link><button onClick={()=>setCurrency(currency==="USD"?"NGN":"USD")} className="mt-2 text-sm text-[#244b39]">Currency: {currency} / {currency==="USD"?"NGN":"USD"}</button></div>}
