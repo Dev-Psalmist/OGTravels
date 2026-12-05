@@ -1,0 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geologica:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root { --paper:#f6f5ef; --ink:#1f2b23; --green:#244b39; --muted:#7b8178; --line:#e5e5dc; --sienna:#b65f43; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:'Geologica',sans-serif; }
+h1,h2,h3,.editorial { font-family:'Fraunces',serif; font-weight:500; letter-spacing:-.035em; }
+.mono { font-family:'Azeret Mono',monospace; }
+::selection { background:#d8e3d9; color:#183526; }
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+.soft-shadow { box-shadow:0 18px 60px rgba(29,48,35,.09); }
+.glass { background:rgba(255,255,255,.88); backdrop-filter:blur(18px); }
+.hide-scrollbar::-webkit-scrollbar { display:none; }
+.hide-scrollbar { scrollbar-width:none; }
