@@ -38,6 +38,10 @@ export default function ManageBookingPage() {
     setBooking(null);
     setNeedsLogin(false);
     try {
+      if (!supabase) {
+        setError("Booking lookup is temporarily unavailable because OG Travels is not connected to its database.");
+        return;
+      }
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
         setNeedsLogin(true);
