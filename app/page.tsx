@@ -83,7 +83,7 @@ export default function Home() {
   <header className="sticky top-0 z-40 border-b border-[#e7e6de] bg-[#f6f5ef]/95 backdrop-blur-xl">
    <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 md:px-10">
     <button onClick={()=>openTab("Explore")} className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-full bg-[#244b39] text-white"><Compass size={19}/></span><span className="text-[21px] font-semibold tracking-[-.06em]">OG <span className="font-normal">Travels</span></span></button>
-    <nav className="hidden items-center gap-8 lg:flex">{nav.map(n=><button key={n} onClick={()=>openTab(n)} className={"text-[13px] transition "+(tab===n?"font-semibold text-[#244b39]":"text-[#747b72] hover:text-[#244b39]")}>{n}</button>)}</nav>
+    <nav className="hidden items-center gap-8 lg:flex">{nav.map(n=><button key={n} onClick={()=>openTab(n)} className={"text-[13px] transition "+(tab===n?"font-semibold text-[#244b39]":"text-[#747b72] hover:text-[#244b39]")}>{n}</button>)}<Link href="/manage-booking" className="hidden rounded-full border border-[#dedfd5] px-3 py-2 text-[11px] font-semibold text-[#244b39] xl:inline-flex">Manage booking</Link></nav>
     <div className="flex items-center gap-2 md:gap-3">
      <button onClick={()=>setCurrency(currency==="USD"?"NGN":"USD")} className="hidden rounded-full border border-[#dedfd5] px-3 py-2 text-[11px] font-semibold tracking-wide sm:block">{currency} <span className="mx-1 text-[#b6b9ae]">/</span>{currency==="USD"?"NGN":"USD"}</button>
      <button onClick={()=>setDrawer(true)} className="relative flex items-center gap-2 rounded-full bg-[#244b39] px-4 py-2.5 text-[12px] font-medium text-white"><Luggage size={15}/><span className="hidden sm:inline">My trip</span><span className="grid h-5 min-w-5 place-items-center rounded-full bg-white/20 px-1 text-[10px]">{items.length}</span></button>
@@ -91,7 +91,7 @@ export default function Home() {
      <button onClick={()=>setNotice("Sign in with Supabase once your project is connected.")} className="hidden h-10 w-10 place-items-center rounded-full border border-[#dedfd5] text-sm md:grid">O</button>
     </div>
    </div>
-   {mobileMenu&&<div className="border-t border-[#e7e6de] bg-[#f6f5ef] px-5 py-4 lg:hidden">{nav.map(n=><button key={n} onClick={()=>openTab(n)} className="block w-full py-3 text-left text-sm">{n}</button>)}<button onClick={()=>setCurrency(currency==="USD"?"NGN":"USD")} className="mt-2 text-sm text-[#244b39]">Currency: {currency} / {currency==="USD"?"NGN":"USD"}</button></div>}
+   {mobileMenu&&<div className="border-t border-[#e7e6de] bg-[#f6f5ef] px-5 py-4 lg:hidden">{nav.map(n=><button key={n} onClick={()=>openTab(n)} className="block w-full py-3 text-left text-sm">{n}</button>)}<Link href="/manage-booking" onClick={()=>setMobileMenu(false)} className="block border-t border-[#e7e6de] py-3 text-left text-sm font-semibold text-[#244b39]">Manage booking</Link><button onClick={()=>setCurrency(currency==="USD"?"NGN":"USD")} className="mt-2 text-sm text-[#244b39]">Currency: {currency} / {currency==="USD"?"NGN":"USD"}</button></div>}
   </header>
 
   <div className="mx-auto max-w-[1440px] px-5 md:px-10">
