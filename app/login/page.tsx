@@ -15,6 +15,9 @@ export default function LoginPage() {
     event.preventDefault();
     setBusy(true); setError("");
     try {
+      if (!supabase) {
+        throw new Error("Sign-in is temporarily unavailable because OG Travels is not connected to its authentication service.");
+      }
       const {error:authError}=await supabase.auth.signInWithOtp({
         email:email.trim(),
         options:{emailRedirectTo:typeof window!=="undefined"?`${window.location.origin}/manage-booking`:undefined}
