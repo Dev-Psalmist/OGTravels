@@ -2,120 +2,39 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase";
-import { ArrowLeft, CalendarDays, CheckCircle2, CircleAlert, Loader2, LockKeyhole, Mail, Plane, Search, ShieldCheck, Ticket, XCircle } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { ArrowLeft, CalendarDays, CheckCircle2, CircleAlert, Loader2, Mail, Search, ShieldCheck, Ticket } from "lucide-react";
 
-type Booking = {
-  id: string;
+type GuestBooking = {
   booking_reference: string;
-  status: "draft" | "pending" | "confirmed" | "cancelled" | "failed";
+  traveller_name: string;
+  request_type: string;
+  trip_summary: { items?: Array<{title:string;subtitle:string;estimateUsd:number}> };
+  estimate_usd: number;
   currency: "USD" | "NGN";
-  total_usd: number;
-  total_ngn: number;
+  status: string;
   created_at: string;
-  traveller_details: Record<string, unknown> | null;
-};
-
-const statusStyle: Record<Booking["status"], string> = {
-  draft: "bg-stone-100 text-stone-700",
-  pending: "bg-amber-50 text-amber-800",
-  confirmed: "bg-emerald-50 text-emerald-800",
-  cancelled: "bg-rose-50 text-rose-800",
-  failed: "bg-rose-50 text-rose-800",
 };
 
 export default function ManageBookingPage() {
-  const [reference, setReference] = useState("");
-  const [booking, setBooking] = useState<Booking | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [needsLogin, setNeedsLogin] = useState(false);
-
-  async function findBooking(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setBooking(null);
-    setNeedsLogin(false);
+  const [reference,setReference]=useState("");
+  const [email,setEmail]=useState("");
+  const [booking,setBooking]=useState<GuestBooking|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  async function findBooking(e:React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError(""); setBooking(null);
     try {
-      const supabase = createClient();
-      if (!supabase) {
-        setError("Booking lookup is temporarily unavailable because OG Travels is not connected to its database.");
-        return;
-      }
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) {
-        setNeedsLogin(true);
-        return;
-      }
-      const cleanReference = reference.trim().toUpperCase();
-      if (!cleanReference) {
-        setError("Enter your booking reference to continue.");
-        return;
-      }
-      const { data, error: queryError } = await supabase
-        .from("bookings")
-        .select("id, booking_reference, status, currency, total_usd, total_ngn, created_at, traveller_details")
-        .eq("booking_reference", cleanReference)
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (queryError) throw queryError;
-      if (!data) {
-        setError("We couldn't find a booking with that reference in your signed-in account. Check the reference and try again.");
-        return;
-      }
-      setBooking(data as Booking);
-    } catch {
-      setError("Booking lookup is not available right now. Please try again shortly.");
-    } finally {
-      setBusy(false);
-    }
+      if(!supabase) throw new Error("Booking service is not connected yet.");
+      const {data,error:invokeError}=await supabase.functions.invoke("guest-bookings",{body:{action:"lookup",reference,email}});
+      if(invokeError) throw new Error(invokeError.message);
+      if(data?.error) throw new Error(data.error);
+      setBooking(data.booking as GuestBooking);
+    } catch(err) {setError(err instanceof Error?err.message:"We couldn't find that booking request.");}
+    finally {setBusy(false);}
   }
-
-  const amount = booking
-    ? booking.currency === "NGN"
-      ? new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(booking.total_ngn)
-      : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(booking.total_usd)
-    : "";
-
-  return (
-    <main className="min-h-screen bg-[#f6f5ef] px-5 py-8 text-[#1f2b23] md:px-10">
-      <div className="mx-auto max-w-[900px]">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs text-[#6f796f] hover:text-[#244b39]"><ArrowLeft size={15}/> Back to OG Travels</Link>
-        <div className="mt-12 max-w-[650px]">
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.22em] text-[#b65f43]">Your journey, in one place</p>
-          <h1 className="text-[46px] leading-[1.03] md:text-[64px]">Manage your booking.</h1>
-          <p className="mt-4 text-sm leading-7 text-[#747b72]">Look up a trip to review its booking status, reference and payment summary. For privacy, booking details are available only after signing in to the account used to make the booking.</p>
-        </div>
-
-        <section className="mt-10 rounded-[24px] border border-[#e5e5dc] bg-white p-6 soft-shadow md:p-9">
-          <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-full bg-[#edf1eb] text-[#244b39]"><Ticket size={19}/></span><div><h2 className="text-[25px]">Find a booking</h2><p className="mt-1 text-[10px] text-[#8a9087]">Use the OG Travels reference in your confirmation.</p></div></div>
-          <form onSubmit={findBooking} className="mt-7">
-            <label htmlFor="booking-reference" className="mb-2 block text-[10px] font-semibold uppercase tracking-wider text-[#687267]">Booking reference</label>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input id="booking-reference" value={reference} onChange={e=>setReference(e.target.value.toUpperCase())} placeholder="e.g. OG-A1B2C3D4E5" autoCapitalize="characters" className="min-w-0 flex-1 rounded-xl border border-[#dedfd5] bg-[#fafaf7] px-4 py-3.5 text-sm outline-none focus:border-[#244b39]"/>
-              <button disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#244b39] px-6 py-3.5 text-xs font-semibold text-white disabled:opacity-60">{busy?<Loader2 size={15} className="animate-spin"/>:<Search size={15}/>}Find booking</button>
-            </div>
-          </form>
-          {needsLogin&&<div className="mt-5 flex gap-3 rounded-xl bg-[#f1f3ee] p-4"><LockKeyhole size={18} className="mt-0.5 shrink-0 text-[#244b39]"/><div><p className="text-xs font-semibold">Sign in to continue</p><p className="mt-1 text-[11px] leading-5 text-[#687267]">We only show bookings belonging to your account. Sign in with the email address used when you booked, then return here.</p><Link href="/login?next=/manage-booking" className="mt-3 inline-flex rounded-full bg-[#244b39] px-4 py-2 text-[10px] font-semibold text-white">Go to sign in</Link></div></div>}
-          {error&&<p role="alert" className="mt-5 flex items-start gap-2 text-xs leading-5 text-[#a34d3d]"><CircleAlert size={16} className="mt-0.5 shrink-0"/>{error}</p>}
-        </section>
-
-        {booking&&<section className="mt-6 rounded-[24px] border border-[#e5e5dc] bg-white p-6 md:p-9">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div><p className="text-[10px] uppercase tracking-widest text-[#8a9087]">Booking reference</p><p className="mono mt-1 text-xl font-semibold">{booking.booking_reference}</p></div>
-            <span className={"rounded-full px-3 py-1.5 text-[10px] font-semibold capitalize "+statusStyle[booking.status]}>{booking.status}</span>
-          </div>
-          <div className="mt-7 grid gap-4 border-y border-[#eee] py-6 sm:grid-cols-2">
-            <div className="flex items-center gap-3"><CalendarDays className="text-[#758174]" size={18}/><div><p className="text-[9px] uppercase tracking-wider text-[#8a9087]">Created</p><p className="mt-1 text-xs">{new Date(booking.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</p></div></div>
-            <div className="flex items-center gap-3"><Plane className="text-[#758174]" size={18}/><div><p className="text-[9px] uppercase tracking-wider text-[#8a9087]">Booking total</p><p className="mono mt-1 text-sm font-semibold">{amount}</p></div></div>
-          </div>
-          <div className="mt-5 flex gap-3 rounded-xl bg-[#f4f6f1] p-4"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#477454]"/><p className="text-[11px] leading-5 text-[#687267]">Your booking information is protected by account-level access controls. Contact support if you need to request a change or cancellation.</p></div>
-          <a href={`mailto:hello@ogtravels.com?subject=${encodeURIComponent("Booking request "+booking.booking_reference)}&body=${encodeURIComponent("Please assist me with booking "+booking.booking_reference+".")}`} className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#dfe0d7] px-5 py-3 text-[11px] font-semibold text-[#244b39]">Request a change or cancellation <Mail size={14}/></a>
-        </section>}
-
-        <div className="mt-8 flex items-start gap-3 text-[10px] leading-5 text-[#858b81]"><LockKeyhole size={14} className="mt-0.5 shrink-0"/>OG Travels does not reveal booking records using a reference number alone. You must be signed in to the account that owns the booking.</div>
-      </div>
-    </main>
-  );
+  const amount=booking?(booking.currency==="NGN"
+    ?new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(booking.estimate_usd*1600)
+    :new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(booking.estimate_usd)):"";
+  return <main className="min-h-screen bg-[#f7f7f2] px-5 py-8 text-[#1e3027] md:px-10"><div className="mx-auto max-w-[850px]"><Link href="/" className="inline-flex items-center gap-2 text-xs text-[#758074]"><ArrowLeft size={15}/> Back to OG Travels</Link><div className="mt-12 max-w-[650px]"><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.22em] text-[#b46b4e]">Your journey, in one place</p><h1 className="text-[48px] leading-[1.03] md:text-[64px]" style={{fontFamily:"Georgia,serif"}}>Track your request.</h1><p className="mt-4 text-sm leading-7 text-[#758074]">You don't need an account. Enter the booking reference from your request confirmation and the same email address you used when submitting it.</p></div><section className="mt-10 rounded-[24px] border border-[#e4e6dd] bg-white p-6 shadow-[0_18px_60px_rgba(29,48,35,.08)] md:p-9"><div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-full bg-[#edf2ec] text-[#214b39]"><Ticket size={19}/></span><div><h2 className="text-[24px]" style={{fontFamily:"Georgia,serif"}}>Find your booking request</h2><p className="mt-1 text-[10px] text-[#899087]">Reference + email verification</p></div></div><form onSubmit={findBooking} className="mt-7 space-y-3"><label className="block text-[10px] font-semibold uppercase tracking-wider text-[#687267]">Booking reference<input required value={reference} onChange={e=>setReference(e.target.value.toUpperCase())} placeholder="OG-XXXXXXXXXX" className="mt-2 w-full rounded-xl border border-[#dfe2d9] bg-[#fafbf8] px-4 py-3.5 text-sm outline-none focus:border-[#214b39]"/></label><label className="block text-[10px] font-semibold uppercase tracking-wider text-[#687267]">Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="mt-2 w-full rounded-xl border border-[#dfe2d9] bg-[#fafbf8] px-4 py-3.5 text-sm outline-none focus:border-[#214b39]"/></label><button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#214b39] px-6 py-3.5 text-xs font-semibold text-white disabled:opacity-60">{busy?<Loader2 size={15} className="animate-spin"/>:<Search size={15}/>}Find request</button></form>{error&&<p role="alert" className="mt-5 flex gap-2 text-xs leading-5 text-[#a34b3e]"><CircleAlert size={16} className="shrink-0"/>{error}</p>}</section>{booking&&<section className="mt-6 rounded-[24px] border border-[#e4e6dd] bg-white p-6 md:p-9"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] uppercase tracking-widest text-[#899087]">Request reference</p><p className="mt-1 font-mono text-xl font-semibold">{booking.booking_reference}</p></div><span className="rounded-full bg-[#edf2ec] px-3 py-2 text-[10px] font-semibold capitalize text-[#315f43]">{booking.status.replaceAll("_"," ")}</span></div><div className="mt-6 grid gap-4 border-y border-[#eee] py-5 sm:grid-cols-2"><div className="flex items-center gap-3"><CalendarDays size={18} className="text-[#758174]"/><div><p className="text-[9px] uppercase tracking-wider text-[#899087]">Request date</p><p className="mt-1 text-xs">{new Date(booking.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</p></div></div><div><p className="text-[9px] uppercase tracking-wider text-[#899087]">Estimated total</p><p className="mt-1 text-sm font-semibold">{amount}</p></div></div><h3 className="mb-3 text-[18px]" style={{fontFamily:"Georgia,serif"}}>Your selected items</h3><div className="space-y-2">{(booking.trip_summary.items??[]).map((item,i)=><div key={i} className="rounded-xl bg-[#f6f7f2] p-3"><p className="text-[12px] font-semibold">{item.title}</p><p className="mt-1 text-[10px] text-[#7b8379]">{item.subtitle}</p></div>)}</div><div className="mt-5 flex gap-3 rounded-xl bg-[#fff8ec] p-4"><ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#92734c]"/><p className="text-[10px] leading-5 text-[#806e55]">This is a reservation request, not a confirmed ticket, hotel reservation or payment receipt. OG Travels must confirm supplier availability and final pricing with you.</p></div><a href={`mailto:hello@ogtravels.com?subject=${encodeURIComponent("Booking request "+booking.booking_reference)}`} className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#dfe2d9] px-5 py-3 text-[11px] font-semibold text-[#214b39]">Contact OG Travels <Mail size={14}/></a></section>}<div className="mt-8 text-center text-[11px] text-[#899087]">Want to save future trips? <Link href="/login" className="font-semibold text-[#214b39]">Create an account or sign in</Link> — completely optional.</div></div></main>;
 }
