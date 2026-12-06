@@ -45,7 +45,7 @@ export default function Home() {
   const [returnDate,setReturnDate] = useState("2027-01-22");
   const [guests,setGuests] = useState(1);
   const [currency,setCurrency] = useState<"USD"|"NGN">("USD");
-  const [query,setQuery] = useState("Lagos");
+  const [query,setQuery] = useState("");
   const [selected,setSelected] = useState<TripItem[]>([]);
   const [checkout,setCheckout] = useState(false);
   const [traveller,setTraveller] = useState({name:"",email:"",phone:""});
@@ -71,7 +71,7 @@ export default function Home() {
       if(!supabase) throw new Error("Booking service is not connected yet.");
       const {data,error:invokeError}=await supabase.functions.invoke("guest-bookings",{body:{
         name:traveller.name,email:traveller.email,phone:traveller.phone,
-        requestType:selected.some(x=>x.type==="flight")&&selected.some(x=>x.type==="stay")?"trip":selected[0]?.type??"trip",
+        requestType:selected.some(x=>x.type==="flight")&&selected.some(x=>x.type==="stay")?"trip":selected[0]?.type==="flight"?"flight":selected[0]?.type==="stay"?"stay":"trip",
         summary:{items:selected.map(({id,title,subtitle,type,price,details})=>({id,title,subtitle,type,estimateUsd:price,details})),origin,destination,depart,returnDate,travellers:guests},
         estimateUsd:total,currency
       }});
@@ -102,7 +102,7 @@ export default function Home() {
           <div className="absolute bottom-6 right-7 hidden text-[10px] uppercase tracking-[.18em] text-white/70 md:block">Travel freely · Travel beautifully</div>
         </section>
         <section id="search-panel" className="relative z-10 mx-auto -mt-9 max-w-[1120px] rounded-[24px] border border-[#e6e7df] bg-white p-4 shadow-[0_18px_60px_rgba(29,48,35,.10)] md:p-6">
-          <div className="mb-5 flex gap-2">{(["Flights","Stays","Experiences"] as const).map((s,i)=><button key={s} onClick={()=>go(s==="Flights"?"Flights":s==="Stays"?"Stays":"Experiences")} className="flex items-center gap-2 rounded-full bg-[#eef2ed] px-4 py-2.5 text-[11px] font-semibold text-[#214b39]">{i===0?<Plane size={14}/>:i===1?<Hotel size={14}/>:<Sparkles size={14}/ >}{s}</button>)}</div>
+          <div className="mb-5 flex gap-2">{(["Flights","Stays","Experiences"] as const).map((s,i)=><button key={s} onClick={()=>go(s==="Flights"?"Flights":s==="Stays"?"Stays":"Experiences")} className="flex items-center gap-2 rounded-full bg-[#eef2ed] px-4 py-2.5 text-[11px] font-semibold text-[#214b39]">{i===0?<Plane size={14}/>:i===1?<Hotel size={14}/>:<Sparkles size={14}/>}{s}</button>)}</div>
           <div className="grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto]"><label className="rounded-xl bg-[#f6f7f2] px-4 py-3"><span className="block text-[9px] uppercase tracking-[.16em] text-[#8a9288]">From · IATA code</span><input value={origin} onChange={e=>setOrigin(e.target.value.toUpperCase().slice(0,3))} className="mt-1 w-full bg-transparent text-[14px] font-semibold outline-none"/></label><label className="rounded-xl bg-[#f6f7f2] px-4 py-3"><span className="block text-[9px] uppercase tracking-[.16em] text-[#8a9288]">To · IATA code</span><input value={destination} onChange={e=>setDestination(e.target.value.toUpperCase().slice(0,3))} className="mt-1 w-full bg-transparent text-[14px] font-semibold outline-none"/></label><label className="rounded-xl bg-[#f6f7f2] px-4 py-3"><span className="block text-[9px] uppercase tracking-[.16em] text-[#8a9288]">Departure date</span><input type="date" value={depart} onChange={e=>setDepart(e.target.value)} className="mt-1 w-full bg-transparent text-[12px] outline-none"/></label><button onClick={()=>go("Flights")} className="flex items-center justify-center gap-2 rounded-xl bg-[#214b39] px-7 py-4 text-[12px] font-semibold text-white"><Search size={15}/> Find flights</button></div>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[#788177]"><span className="flex items-center gap-1"><Users size={13}/> Travellers</span><button onClick={()=>setGuests(Math.max(1,guests-1))} className="grid h-7 w-7 place-items-center rounded-full border">−</button><span className="font-semibold text-[#214b39]">{guests}</span><button onClick={()=>setGuests(Math.min(9,guests+1))} className="grid h-7 w-7 place-items-center rounded-full border">+</button><span className="ml-2">Return</span><input type="date" value={returnDate} onChange={e=>setReturnDate(e.target.value)} className="rounded-lg bg-[#f6f7f2] px-2 py-1.5"/></div>
         </section>
